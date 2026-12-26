@@ -1,0 +1,36 @@
+Lagarias grid proof, checked locally on 26 December 2026
+Lean 4.33.1 (819816b2e0a3bf405af45ae5c7af2491d8f5bee6)
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Target RiemannHypothesis.lagarias_criterion.R1.H1.R3.H3.R1.H2
+
+The tactic proofs were compiled against the staged parent reductions.
+Local Lake used --packages=lake-overrides.json for the dependencies
+from the pinned manifest, unpacked as local paths. The working directory
+was added to LEAN_PATH. Each listed module produced an olean with
+lake --packages=lake-overrides.json env lean -o Name.olean Name.lean.
+The replay script's fresh source staging and byte comparisons were
+tested separately. Its default online Lake bootstrap was not rerun
+as a second complete build. The local results follow.
+
+Checked sources (SHA-256)
+15b6a9fa7018085f62636686369f173323235bcdaffb26746f0428a4df991f99  LagariasBase.lean
+1d22783f2d65c2ec6edccee0019b589847032cc4393ca20161ca72ab993b2acb  WeightedBounds.lean
+4f4761917522fdb82f626f51258aaad6e4503f9ac6dff1d610e692f2656e9c88  CriticalZeros.lean
+e8f6e6666064b66f25dd73d27e75415e0170e0a44e33315e2f389e0e4492c99f  Loss.lean
+24b0b88948002ffd3c0cf76479ae9c006c55a463bf2679b7d309292b8f5ca066  Sharpened.lean
+5ca5c401bcb07333b523d50ddb0ba76b694fb67aeeca4f9982b20dcd8ed1eebf  ExplicitMesh.lean
+a57dc665b79f1ef129584367e8b975dc4468ed0d97e19c151e3ffe640d2eebc2  LagariasProof.lean
+
+Final Lean output
+'LagariasGrid.strengthened' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LagariasGrid.shorter_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LagariasGrid.explicit_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LagariasGrid.h2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LagariasGrid.prime_benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Independent rational calculations
+Written scalar bound: 45442925523/20298544000
+Prime-power coefficient before rounding: 9111923/4860000
+Lean route scalar bound: 5969137/2665600
+Strict normalized grid margin exceeds 1/2500
