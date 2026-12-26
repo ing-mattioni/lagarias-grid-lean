@@ -4,6 +4,7 @@ public import LagariasGrid.Targets
 public import LagariasGrid.Analysis
 public import Mathlib.Analysis.SumIntegralComparisons
 public import Mathlib.Analysis.SpecialFunctions.Integrability.Log
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Analysis.Complex.BorelCaratheodory
 public import Mathlib.Algebra.Order.Field.GeomSum
