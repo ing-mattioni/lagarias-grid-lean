@@ -1,6 +1,10 @@
-import ExplicitMesh
-import Sharpened
-import CriticalZeros
+module
+
+public import LagariasGrid.ExplicitMesh
+public import LagariasGrid.Sharpened
+public import LagariasGrid.CriticalZeros
+
+@[expose] public section
 
 /-!
 # Explicit witnesses for the Lagarias theta-tail grid under RH
@@ -115,9 +119,3 @@ theorem prime_benchmark : OMA.R_RiemannHypothesis_lagarias_criterion_R1_H1_R3.H3
   OMA.R_RiemannHypothesis_lagarias_criterion_R1_H1_R3_H3_R1.main OMA.solution h2
 
 end LagariasGrid
-
-#print axioms LagariasGrid.strengthened
-#print axioms LagariasGrid.shorter_grid
-#print axioms LagariasGrid.explicit_grid
-#print axioms LagariasGrid.h2
-#print axioms LagariasGrid.prime_benchmark

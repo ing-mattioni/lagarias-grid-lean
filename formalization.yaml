@@ -1,0 +1,193 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A Chebyshev theta integral under RH and one grid cell per unit interval"
+  description: >-
+    Assume the Riemann hypothesis. For every real x ≥ 74500 the integral
+    from x to infinity of (t − θ(t))(log t + 1)/(t² log² t) is strictly
+    less than 2.24/(√x log x), where θ sums log p over primes p ≤ t.
+    The gap to the coefficient 2.26 in a reduction of Lagarias's criterion
+    pays for two errors. It allows one finite comparison between opposite
+    endpoints of each interval [m, m + 1] for every integer m ≥ 74500.
+    The proof gives two cutoffs for the harmonic and Euler corrections,
+    4y and ⌈97√y log y⌉, where y = m + 1.
+  authors: ["ing-mattioni"]
+  responsible_maintainers: ["ing-mattioni"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11M26", "11N05"]
+
+sources:
+  - title: "Left to Solve, Lagarias's criterion, reduction R1.H1.R3.H3.R1"
+    type: "other"
+    contributors:
+      - name: "bigdegenenergy"
+        role: "Author credited for the reduction defining the integral target"
+    id: "https://github.com/lefttosolve2/open-math-agents/blob/296c50ef06598ab22903de2603823cf69873f76d/reductions/RiemannHypothesis.lagarias_criterion.R1.H1.R3.H3.R1.lean"
+    location: "H1 and H2, especially the first-weight theta integral in H2"
+    relationship: "adapts"
+    note: >-
+      The problem supplies the normalization, the inclusive lower endpoint
+      and the target 113/50. We prove a strict bound with 56/25 and give
+      explicit choices in the finite reformulation of the 113/50 target.
+  - title: "Small values of the Euler function and the Riemann hypothesis"
+    type: "paper"
+    authors: ["Jean-Louis Nicolas"]
+    id: "https://doi.org/10.4064/aa155-3-7"
+    location: "Acta Arithmetica 155 (2012), 311–321. See arXiv:1202.0729v2, equations (1.15)–(1.19) and (2.13)–(2.15)."
+    relationship: "background"
+    note: >-
+      Our integral has the sign of −K in Nicolas's notation. His bounds
+      inform a separate written derivation. The Lean proof uses the
+      prime-power estimates described below.
+  - title: "Grandes valeurs de la fonction somme des diviseurs et hypothèse de Riemann"
+    type: "paper"
+    authors: ["Guy Robin"]
+    id: "MR0774171"
+    location: "Journal de Mathématiques Pures et Appliquées (9) 63 (1984), 187–213"
+    relationship: "background"
+    note: "Analytic context of the explicit weighted bounds used via the Robin1984 formalization."
+  - title: "An Elementary Problem Equivalent to the Riemann Hypothesis"
+    type: "paper"
+    authors: ["Jeffrey C. Lagarias"]
+    id: "https://doi.org/10.1080/00029890.2002.11919883"
+    location: "American Mathematical Monthly 109 (2002), 534–543"
+    relationship: "background"
+    note: "The criterion motivates the Left to Solve reduction. Our statements concern the integral and its finite estimates only."
+
+related_formalizations:
+  - id: "https://github.com/ing-mattioni/open-math-agents/blob/eb8974299bf946e4d6c6864ff81dae174940374f/proofs/RiemannHypothesis.lagarias_criterion.R1.H1.R3.H3.R1.H1.lean"
+    relationship: "builds-on"
+    note: >-
+      The earlier H1 contribution by ing-mattioni (Left to Solve PR 370839)
+      supplies the Abel identity, prime endpoint cancellation, uniform
+      truncation error and grid equivalence. Here the cutoff and cell count
+      are explicit for every interval.
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/296c50ef06598ab22903de2603823cf69873f76d/proofs/RiemannHypothesis.robin_criterion.R1.H1.R3.H2.R2.H3.lean"
+    relationship: "adapts"
+    note: >-
+      The port by gearashi supplies the weighted analytic argument with
+      abstract inputs. We adapt its first-weight scalar bound and the
+      estimates for the prime powers.
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/296c50ef06598ab22903de2603823cf69873f76d/proofs/RiemannHypothesis.robin_criterion.R2.H2.R1.H3.lean"
+    relationship: "adapts"
+    note: "The port credited to lee-pedri supplies the xi divisor expansion and zero moments used to construct the analytic inputs under RH."
+  - id: "https://github.com/kimihiro64/Robin1984/tree/acab1a31f31e0499518a4416b63281e0b4838f9c/Robin1984"
+    relationship: "builds-on"
+    note: "The two preceding ports use this development by Jonas Whidden and contributors for the weighted integral and critical-line estimates."
+  - id: "https://github.com/kimihiro64/PrimeNumberTheoremAnd/tree/f8f58c749d6cde8a641348fcd5e4702993651cd6/PrimeNumberTheoremAnd"
+    relationship: "builds-on"
+    note: "The ports also draw on this source for the Hadamard factorization of xi and the digamma expansion."
+  - id: "https://github.com/kimihiro64/Robin1984/tree/5d462e9160c92b76c0bcf28f85fe7715b7024acc/Robin1984"
+    relationship: "other"
+    note: >-
+      Prior work for the 2.26 estimate. Combine
+      robin_theta_tail_eq_psi_sub_prime_power and
+      robin_prime_power_sub_psi_tail_le_scalar in
+      NicolasLandau/MertensWeightedBound.lean with
+      robinMertensWeightedScalar_lt_113_div_50 in
+      Analytic/MertensExplicitCoefficient.lean.
+
+status:
+  scope: >-
+    All three selected theorems use RH as an explicit hypothesis. The
+    estimate is one-sided. The grid comparisons concern infinitely many
+    unit intervals, each with a finite calculation. No finite global
+    search is claimed. Only the harmonic and Euler corrections use the
+    specified cutoff. The prime sums through m still use every prime ≤ m.
+    The Riemann hypothesis and the full Lagarias equivalence are outside
+    the claims. Novelty of the constants and formulas is unknown.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "LagariasGrid.theta_tail_bound"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+    - declaration: "LagariasGrid.one_cell_certificate"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+    - declaration: "LagariasGrid.short_cutoff_certificate"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Codex agents searched the literature and prior Lean projects,
+        developed the analytic refinements and grid witnesses, adapted
+        existing modules, wrote Lean proofs and documentation, and used
+        Lean, Lake, Mathlib and exact rational calculations in Python to
+        check the results.
+      prompting_notes: >-
+        The human maintainer directed the project toward proving the
+        remaining bound for every H ≥ 74500 by the finite-grid
+        reformulation, then requested public release and registration.
+  notes: >-
+    The author and maintainer entry identifies the human by GitHub handle.
+    The agents made substantive mathematical and implementation
+    contributions, including preparation of the submission. Prior work
+    retains the credits listed above and in the source files.
+
+fidelity:
+  divergences: >-
+    The smaller coefficient 56/25 applies to the integral. The grid keeps
+    113/50 on its right-hand side. In the formal argument the residual
+    prime-power contribution beyond the square kernel is bounded by
+    (15/8)x^(-2/3)/log x using root bounds valid from 74500. The written
+    argument using Nicolas and a differential inequality for the square
+    kernel is an alternative derivation. Its intermediate numerical bound
+    below 2.239 is outside the formal claim.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["OpenAI Codex (separate proof-audit agent)"]
+  notes: >-
+    A separate agent checked the written derivation against Nicolas
+    and the H1 definitions, including signs, constants and cancellation
+    at a prime endpoint. The original implementation was compiled with
+    Lean 4.33.1 and its axiom dependencies were inspected. That audit
+    concerned the underlying argument and original implementation.
+    No human peer review or independent review of the submission port
+    is claimed.
+
+alignment:
+  namespace: "LagariasGrid"
+  statements:
+    - source: "Left to Solve H2 with the stronger coefficient"
+      lean: "LagariasGrid.theta_tail_bound"
+      module: "Solution"
+      status: "adapted"
+      note: >-
+        For every real x ≥ 74500, RH implies that the weighted integral
+        of t − θ(t) on (x, ∞) is less than (56/25)/(√x log x).
+    - source: "The one-cell case of the H1 grid comparison"
+      lean: "LagariasGrid.one_cell_certificate"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Under RH, for any integer m ≥ 74500 put y = m + 1 and N = 4y.
+        Let S(m) sum 1/p over primes p ≤ m. Let C(N) be log(N+1) minus
+        the Nth harmonic number, plus the sum of −log(1−1/p)−1/p over
+        primes p ≤ N, plus 1/(2N). Then S(m) + C(N) − log log m + 1/log m
+        is strictly less than θ(m)/(y log y) + 2.26/(√y log y).
+    - source: "The same comparison with a sublinear correction cutoff"
+      lean: "LagariasGrid.short_cutoff_certificate"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        The same strict inequality holds under the same hypotheses with
+        N = ⌈97√y log y⌉. For both cutoffs the truncation costs less than
+        0.0155 and the endpoint change costs less than 0.0041 after
+        multiplying by √y log y.
+
+acknowledgements: >-
+  Thanks to the Lean and Mathlib communities, the Formal Conjectures and
+  Left to Solve contributors, the authors of the cited ports and the
+  Robin1984 and PrimeNumberTheoremAnd projects.

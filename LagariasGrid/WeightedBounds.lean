@@ -1,4 +1,11 @@
-import Mathlib
+module
+
+public import LagariasGrid.Analysis
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+
+@[expose] public section
+
 -- Problem: Robin's criterion for the Riemann hypothesis, step R1.H1.R3.H2.R2.H3
 -- The same statement and proof as step R1.H1.R2.H4.R1.H2.R1.H4 of Lagarias' criterion, filed by the same author.
 -- Credit: @gearashi
@@ -1541,7 +1548,7 @@ theorem complete_tail_reweight
         (Iic t).indicator (fun a : Real => (v a : Complex) * F t) := by
       funext a
       simp [tailTriangle, Set.indicator]
-    rw [hFunction, integrableOn_indicator_iff measurableSet_Iic]
+    rw [hFunction, integrableOn_indicator_iff measurableSet_Iic.nullMeasurableSet]
     have hSet : Set.inter (Iic t) (Ioi x) = Ioc x t := by
       ext a
       change And (a ≤ t) (x < a) ↔ And (x < a) (a ≤ t)

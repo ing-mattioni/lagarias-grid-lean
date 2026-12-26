@@ -1,0 +1,6 @@
+.lake/
+lake-overrides.json
+*.olean*
+*.ilean
+__pycache__/
+*.pyc

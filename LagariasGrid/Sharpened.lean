@@ -1,4 +1,8 @@
-import WeightedBounds
+module
+
+public import LagariasGrid.WeightedBounds
+
+@[expose] public section
 
 /-!
 # A sharper prime-power allowance at 74500

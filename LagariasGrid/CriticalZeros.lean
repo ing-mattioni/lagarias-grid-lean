@@ -1,4 +1,18 @@
-import Mathlib
+module
+
+public import LagariasGrid.Analysis
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import Mathlib.Analysis.Complex.BorelCaratheodory
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.Analysis.PSeriesComplex
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
+public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
+public import Mathlib.Analysis.Complex.ValueDistribution.LogCounting.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+
+@[expose] public section
 
 -- Proof of step H3 of reduction RiemannHypothesis.robin_criterion.R2.H2.R1
 -- Credit: @lee-pedri
@@ -64,7 +78,8 @@ theorem logDeriv_zetaPiFactor (s : ℂ) :
   rw [show (fun s : ℂ => Complex.exp (-(s / 2) * (Real.log Real.pi : ℂ))) =
       Complex.exp ∘ (fun s : ℂ => -(s / 2) * (Real.log Real.pi : ℂ)) by rfl]
   rw [logDeriv_comp]
-  · simp
+  · rw [Complex.logDeriv_exp, Pi.one_apply, one_mul]
+    exact (((hasDerivAt_id' s).div_const 2).neg.mul_const (Real.log Real.pi : ℂ)).deriv
   · fun_prop
   · fun_prop
 theorem logDeriv_zetaGammaFactor (s : ℂ)
@@ -104,9 +119,9 @@ theorem logDeriv_completedZetaFactor (s : ℂ)
   have hzeta_diff : DifferentiableAt ℂ riemannZeta s :=
     differentiableAt_riemannZeta hs1
   unfold completedZetaFactor
-  rw [logDeriv_mul]
-  · rw [logDeriv_mul]
-    · rw [logDeriv_mul]
+  rw [logDeriv_fun_mul]
+  · rw [logDeriv_fun_mul]
+    · rw [logDeriv_fun_mul]
       · rw [logDeriv_zetaPoleFactor, logDeriv_zetaPiFactor,
           logDeriv_zetaGammaFactor s hΓdiff, logDeriv_apply]
         ring
@@ -603,24 +618,18 @@ theorem logDeriv_weierstrassFactor_one_div {a z : ℂ} (ha : a ≠ 0) (hz : z �
     have hdiv : z / a = 1 := by
       exact (sub_eq_zero.mp hzero).symm
     exact hz ((div_eq_one_iff_eq ha).1 hdiv)
-  rw [hE, logDeriv_mul z hf (exp_ne_zero (z / a)) (by fun_prop) (by fun_prop)]
+  rw [hE, logDeriv_fun_mul (f := fun w : ℂ => 1 - w / a) (g := fun w : ℂ => exp (w / a))
+    z hf (exp_ne_zero (z / a)) (by fun_prop) (by fun_prop)]
   have hleft : logDeriv (fun w : ℂ => 1 - w / a) z = 1 / (z - a) := by
     rw [logDeriv_apply]
-    have hderiv : deriv (fun w : ℂ => 1 - w / a) z = -(1 / a) := by
-      simp [one_div]
-    rw [hderiv]
-    have haz : -z + a ≠ 0 := by
-      simpa [sub_eq_add_neg, add_comm] using sub_ne_zero.mpr (Ne.symm hz)
-    field_simp [ha, sub_ne_zero.mpr hz, haz]
-    have haz' : a - z ≠ 0 := sub_ne_zero.mpr (Ne.symm hz)
-    have hza : z - a = -(a - z) := by ring
-    rw [hza]
-    field_simp [haz']
+    rw [(((hasDerivAt_id' z).div_const a).const_sub 1).deriv]
+    apply (div_eq_div_iff hf (sub_ne_zero.mpr hz)).mpr
+    field_simp [ha] <;> ring
   have hright : logDeriv (fun w : ℂ => exp (w / a)) z = 1 / a := by
     rw [logDeriv_apply]
     have hderiv : deriv (fun w : ℂ => exp (w / a)) z =
         exp (z / a) * (1 / a) := by
-      simp [one_div]
+      exact ((hasDerivAt_id' z).div_const a).cexp.deriv
     rw [hderiv]
     field_simp [exp_ne_zero (z / a)]
   rw [hleft, hright]
@@ -4231,7 +4240,7 @@ lemma phi_le_log_two_of_le_half {t : ℝ} (ht : t ≤ (1 / 2 : ℝ)) : φ t ≤ 
     have := one_div_le_one_div_of_le hhalfpos hden
     simpa [one_div, div_eq_mul_inv] using this
   have hposLog : log⁺ (1 / |1 - t|) ≤ log⁺ (2 : ℝ) :=
-    Real.posLog_le_posLog (by positivity) hfrac
+    Real.posLog_le_posLog (le_trans (by norm_num : (-1 : ℝ) ≤ 0) (by positivity)) hfrac
   have habs : (1 : ℝ) ≤ |(2 : ℝ)| := by
     simp
   have hposLog2 : (log⁺ (2 : ℝ)) = Real.log 2 := by
@@ -5496,7 +5505,7 @@ lemma Finset.prod_le_exp_sum {α : Type} (s : Finset α) (a : α → ℝ) (b : �
     (ha : ∀ x ∈ s, 0 ≤ a x) (hab : ∀ x ∈ s, a x ≤ Real.exp (b x)) :
     (∏ x ∈ s, a x) ≤ Real.exp (∑ x ∈ s, b x) := by
   calc
-    (∏ x ∈ s, a x) ≤ ∏ x ∈ s, Real.exp (b x) := Finset.prod_le_prod ha hab
+    (∏ x ∈ s, a x) ≤ ∏ x ∈ s, Real.exp (b x) := Finset.prod_le_prod₀ ha hab
     _ = Real.exp (∑ x ∈ s, b x) := by
       simpa using (Real.exp_sum (s := s) (f := b)).symm
 lemma hasProd_le_of_prod_le_exp {α : Type} {f : α → ℝ} {a : ℝ}
@@ -7027,7 +7036,7 @@ lemma prod_norm_le_pow {s : ℂ} {m : ℕ} (h : ∀ k < m, (k : ℝ) + 1 < s.re)
   calc ‖∏ k ∈ Finset.range m, (s - 1 - k)‖
       = ∏ k ∈ Finset.range m, ‖s - 1 - k‖ := norm_prod _ _
     _ ≤ ∏ _k ∈ Finset.range m, ‖s‖ := by
-        apply Finset.prod_le_prod (fun k _ => norm_nonneg _)
+        apply Finset.prod_le_prod₀ (fun k _ => norm_nonneg _)
         intro k hk; exact norm_shift_le (h k (Finset.mem_range.mp hk))
     _ = ‖s‖ ^ m := by rw [Finset.prod_const, Finset.card_range]
 lemma Gamma_iterate {s : ℂ} {n : ℕ} (hs : ∀ k < n, s - 1 - k ≠ 0) :

@@ -1,44 +1,67 @@
-# A single comparison per unit interval in the Lagarias criterion
+# A Chebyshev theta-tail bound and a one-cell grid under RH
 
-**Scope.** The Riemann hypothesis is an explicit hypothesis. For the first-weight theta integral with sign t − θ(t), the normalized value √x log(x) I(x) is strictly less than 56/25 for every real x ≥ 74500. This gives slack of 1/50 against the assigned 113/50 threshold. The public 113/50 estimate and all prior work are credited in NOTICE.md.
+[The three statements](Challenge.lean) · [Lean proofs](Solution.lean) · [Mathematical note](docs/Lagarias-grid-proof.pdf) · [Provenance](NOTICE.md)
 
-[Read the mathematical proof (PDF)](docs/Lagarias-grid-proof.pdf) · [Sources and credit](NOTICE.md) · [Local axiom checks](verification.txt)
+Assume the Riemann hypothesis. For every real $x\ge 74{,}500$, write $\theta(t)=\sum_{p\le t}\log p$ with the sum over primes. This project proves the one-sided estimate
 
-This version was checked with Lean 4.33.1. The repository is maintained by [@ing-mattioni](https://github.com/ing-mattioni). OpenAI Codex developed the estimates and grid argument, adapted the cited proofs, and generated the exposition and code under the maintainer’s direction. No human peer review is claimed.
+$$
+I(x)=\int_x^\infty (t-\theta(t))\frac{\log t+1}{t^2\log^2t}\,dt
+<\frac{56}{25\sqrt{x}\log x}.
+$$
 
-## What to inspect
+The coefficient $56/25=2.24$ leaves enough room to give explicit witnesses for a finite-grid formulation of the $113/50=2.26$ bound used in a reduction of Lagarias's criterion. **RH is a hypothesis throughout the three public theorems.** The proof does not establish RH, give a two-sided estimate or settle the full Lagarias equivalence.
 
-Open LagariasProof.lean for the five results checked at the end of the file. The theorem names are in the namespace `LagariasGrid`.
+## What one cell means
 
-| Theorem | Statement under RH |
+Take any integer $m\ge 74{,}500$ and put $y=m+1$. Let $H_N$ denote the harmonic sum through $N$. Define
+
+$$
+C_N=\log(N+1)-H_N+\sum_{p\le N}\left(-\log(1-1/p)-1/p\right)+\frac{1}{2N}.
+$$
+
+The two certificate theorems prove the same finite inequality with different cutoffs.
+
+$$
+\sum_{p\le m}\frac1p+C_N-\log\log m+\frac1{\log m}
+<
+\frac{\theta(m)}{y\log y}+\frac{113}{50\sqrt y\log y}.
+$$
+
+| Theorem in `LagariasGrid` | Claim |
 | --- | --- |
-| `strengthened` | Normalized integral below 2.24 on the full real ray. |
-| `shorter_grid` | The single mixed-endpoint comparison holds with correction cutoff ⌈97√y log y⌉, y = m + 1. |
-| `explicit_grid` | The same comparison holds with N = 4(m + 1). |
-| `h2` | The exact H2 from the project, using `via_grid explicit_grid`. |
-| `prime_benchmark` | The parent H3 estimate for every allowed finite set of primes, by H1 and H2. |
+| `theta_tail_bound` | The 2.24 bound on the signed integral for all real $x$ in the stated range. |
+| `one_cell_certificate` | The endpoint comparison with $N=4y$. |
+| `short_cutoff_certificate` | The endpoint comparison with $N=\lceil 97\sqrt y\log y\rceil$. |
 
-The grid argument needs the stronger bound only at integer right endpoints. With one cell per closed unit interval, the two errors in units of 1/(√y log y) cost less than 0.0155 and 0.0041. The endpoint comparison thus retains more than 0.0004 of slack. The cutoff controls the harmonic and Euler correction terms. It does not shorten the prime sums through m. The theorem covers infinitely many intervals by a uniform proof of the same comparison, without enumeration.
+The shorter cutoff affects only the harmonic and correction sums. The other prime sums still extend through $m$. Both comparisons hold for every such $m$ by one uniform argument. There is no global finite search.
 
-## Proof structure
+## How the Lean proof works
 
-1. The H1 file fetched as LagariasBase.lean proves the finite approximation, cancellation at prime endpoints and the equivalence `conditional_grid_iff`. It also supplies the real-variable Mertens and integrability inputs.
-2. CriticalZeros.lean proves the xi divisor identities and the needed zero moments under RH. WeightedBounds.lean packages the analytic estimates conditional on specified inputs. The definition `inputs` constructs that package in full.
-3. Sharpened.lean uses rational root bounds at 74500 to replace the coefficient 2 for the residual prime powers by 15/8, then proves a normalized bound of 56/25. The PDF instead uses Nicolas's published bounds and an elementary differential comparison for the square contribution. The PDF's intermediate 2.239 estimate belongs to that written argument. Both routes give 2.24.
-4. Loss.lean bounds the change of the elementary function on a unit interval. ExplicitMesh.lean proves the one-cell comparison, the ceiling cutoff estimate and the implication back to H2. LagariasProof.lean assembles the estimates and combines H2 with H1 using the project's own reduction.
+1. [LagariasBase](LagariasGrid/LagariasBase.lean) proves the Abel identity, the finite upper approximation with error at most $3/(2N)$, and the equivalence with a grid criterion. At a prime right endpoint $y$, the contributions $1/y$ and $-\log y/(y\log y)$ cancel. Hence the prime set through $m$ works on the whole closed interval.
+2. [CriticalZeros](LagariasGrid/CriticalZeros.lean) establishes the xi divisor identities, critical-line locations under RH and summability estimates. [WeightedBounds](LagariasGrid/WeightedBounds.lean) gives analytic estimates with explicit inputs. The definition `LagariasGrid.inputs` in [LagariasProof](LagariasGrid/LagariasProof.lean) supplies them from these developments and RH.
+3. [Sharpened](LagariasGrid/Sharpened.lean) bounds the residual prime-power tail beyond the square kernel by $(15/8)x^{-2/3}/\log x$. It uses four rational root bounds at the lower endpoint, controls the cube kernel directly, and combines this saving with the zero estimate to give $56/25$. The [PDF](docs/Lagarias-grid-proof.pdf) gives a separate derivation via Nicolas's published bounds and an elementary differential comparison for the square kernel. The PDF's intermediate 2.239 bound is outside the formal claim.
+4. [Loss](LagariasGrid/Loss.lean) and [ExplicitMesh](LagariasGrid/ExplicitMesh.lean) transfer the estimate at $y$ to opposite endpoints. In units of $1/(\sqrt y\log y)$, truncation costs less than 0.0155 and the change in the elementary terms costs less than 0.0041. The 0.02 allowance therefore leaves more than 0.0004. Monotonicity then covers the entire interval.
+5. The public proofs in [Solution](Solution.lean) expand both finite comparisons into elementary expressions. Further corollaries in [LagariasProof](LagariasGrid/LagariasProof.lean) apply the grid equivalence with one cell to get the 2.26 estimate and combine it with the Abel identity for the parent prime estimate.
 
-## Checking the constants
+## Reproduce
 
-Run `python3 constants.py` for the rational comparisons in both derivations, including bounds for the logarithms and the Euler constant. The script uses Python's standard library. The analytic input theorems are checked separately in Lean.
-
-## Reproduction
-
-Use a machine with Python 3.12 or later, Git, elan with Lake, network access to GitHub and the Mathlib cache, and space for the Lean toolchain and Mathlib build. Run the following in the extracted directory.
+Install [elan](https://github.com/leanprover/elan), Git and Python 3, then run the following in the repository root. The Lean toolchain and Mathlib revision are pinned.
 
 ```sh
-python3 replay.py
+lake exe cache get
+lake build Challenge Solution
+lake env lean Audit.lean
+python3 constants.py
 ```
 
-The script verifies the downloaded inputs against the recorded SHA-256 digests, prepares a dedicated Formal Conjectures working tree under build/, retrieves the cache and compiles the modules sequentially. The project selects Lean 4.33.1. Use `--prepare-only` for source staging without compilation. Use a fresh `--work DIRECTORY` for a separate rebuild. No credentials, project lease or submission are required.
+The three `sorry` declarations in [Challenge](Challenge.lean) are intentionally unproved specifications for Comparator. [Solution](Solution.lean) does not import Challenge. The audit inspects the actual proofs for dependencies beyond `propext`, `Classical.choice` and `Quot.sound`. The Python script checks the numerical comparisons with rational arithmetic and is independent of the Lean proof.
 
-The final module prints the axioms of all five theorems. The script checks each list against propext, Classical.choice and Quot.sound. See verification.txt for the local results and procedure. Some upstream files produce style and deprecation warnings. The package is a standalone reproduction of these results, outside the single-file submission format.
+The [original Lean 4.33.1 version](https://github.com/ing-mattioni/lagarias-grid-lean/tree/3e213cdaba8656bd6ee3e192e0c3392951918048) includes its replay script, local verification log and source hashes. This version targets Lean 4.35.0 and uses a standalone Lake project.
+
+## Attribution and scope
+
+The existing 2.26 estimate follows from results in [Robin1984](https://github.com/kimihiro64/Robin1984/tree/5d462e9160c92b76c0bcf28f85fe7715b7024acc). We make no priority claim for the constants or the formulas. See [NOTICE.md](NOTICE.md) for precise dependencies, their authors and the changes made here.
+
+The project was directed by [@ing-mattioni](https://github.com/ing-mattioni). OpenAI Codex developed the mathematical refinements and grid certificates, adapted the cited proofs, wrote the exposition and code, and ran the local checks. See [formalization.yaml](formalization.yaml) for sources, automation and review status. No human peer review is claimed.
+
+Released under the [Apache License 2.0](LICENSE).

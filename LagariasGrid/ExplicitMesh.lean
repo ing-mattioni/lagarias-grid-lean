@@ -1,5 +1,9 @@
-import LagariasBase
-import Loss
+module
+
+public import LagariasGrid.LagariasBase
+public import LagariasGrid.Loss
+
+@[expose] public section
 
 /-!
 # One comparison per unit interval
